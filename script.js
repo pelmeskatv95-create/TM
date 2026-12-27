@@ -1,68 +1,19 @@
-// ==========================================
-// Подключение Supabase
-// ==========================================
-
 const SUPABASE_URL = "https://gkiubbqxtjqlwznnlpha.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DKMFTlZT44iXzZFX45VCBA_PWjWhqZA";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let lastCalculation = null;
-let currentUser = null;
-let currentRole = "guest";
+let lastCalc = null;
+let user = null;
+let role = "guest";
 
-
-// ==========================================
-// Утилиты модалок
-// ==========================================
-
-function openLoginModal() {
-    document.getElementById("loginScreen").style.display = "flex";
-    document.getElementById("registerScreen").style.display = "none";
-}
-
-function openRegisterModal() {
-    document.getElementById("registerScreen").style.display = "flex";
-    document.getElementById("loginScreen").style.display = "none";
-}
-
-function closeAuthModals() {
-    document.getElementById("loginScreen").style.display = "none";
-    document.getElementById("registerScreen").style.display = "none";
-}
-
-window.openLoginModal = openLoginModal;
-
-
-// ==========================================
-// Работа с услугами
-// ==========================================
-
-const serviceToKey = {
+const serviceKeys = {
     "Лазерная резка": "laser",
     "Гибка металла": "bending",
     "Электроэрозионная обработка": "erosion",
     "Токарная обработка": "turning",
     "Фрезерная обработка": "milling"
 };
-
-document.querySelectorAll(".select-service").forEach(button => {
-    button.addEventListener("click", () => {
-        const service = button.dataset.service;
-        const key = serviceToKey[service];
-
-        const calcSelect = document.getElementById("calcService");
-        if (calcSelect && key) calcSelect.value = key;
-
-        const calcSection = document.getElementById("calculator");
-        if (calcSection) calcSection.scrollIntoView({ behavior: "smooth" });
-    });
-});
-
-
-// ==========================================
-// Калькулятор
-// ==========================================
 
 const servicePrices = {
     laser: 500,
@@ -94,138 +45,159 @@ const materialNames = {
     copper: "Медь"
 };
 
-const calculateButton = document.getElementById("calculateButton");
-if (calculateButton) {
-    calculateButton.addEventListener("click", calculateCost);
+function openLoginModal() {
+    document.getElementById("loginScreen").style.display = "flex";
+    document.getElementById("registerScreen").style.display = "none";
 }
+
+function openRegisterModal() {
+    document.getElementById("registerScreen").style.display = "flex";
+    document.getElementById("loginScreen").style.display = "none";
+}
+
+function closeAuthModals() {
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("registerScreen").style.display = "none";
+}
+
+window.openLoginModal = openLoginModal;
+
+document.querySelectorAll(".select-service").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const name = btn.dataset.service;
+        const key = serviceKeys[name];
+
+        const calcSel = document.getElementById("calcService");
+        if (calcSel && key) calcSel.value = key;
+
+        const calcSection = document.getElementById("calculator");
+        if (calcSection) calcSection.scrollIntoView({ behavior: "smooth" });
+    });
+});
+
+const calcBtn = document.getElementById("calculateButton");
+if (calcBtn) calcBtn.addEventListener("click", calculateCost);
 
 function calculateCost() {
     const service = document.getElementById("calcService").value;
     const material = document.getElementById("calcMaterial").value;
-    const quantity = Number(document.getElementById("calcQuantity").value);
-    const length = Number(document.getElementById("calcLength").value);
-    const width = Number(document.getElementById("calcWidth").value);
-    const thickness = Number(document.getElementById("calcThickness").value);
+
+    const qty = Number(document.getElementById("calcQuantity").value);
+    const len = Number(document.getElementById("calcLength").value);
+    const wid = Number(document.getElementById("calcWidth").value);
+    const thick = Number(document.getElementById("calcThickness").value);
+
     const result = document.getElementById("calculationResult");
-    const orderButton = document.getElementById("orderFromCalculator");
+    const orderBtn = document.getElementById("orderFromCalculator");
 
     if (
-        !Number.isInteger(quantity) ||
-        quantity < 1 || quantity > 10000 ||
-        !Number.isFinite(length) || !Number.isFinite(width) || !Number.isFinite(thickness) ||
-        length < 1 || width < 1 || thickness < 1 ||
-        length > 10000 || width > 10000 || thickness > 500
+        !Number.isInteger(qty) || qty < 1 || qty > 10000 ||
+        !Number.isFinite(len) || !Number.isFinite(wid) || !Number.isFinite(thick) ||
+        len < 1 || wid < 1 || thick < 1 ||
+        len > 10000 || wid > 10000 || thick > 500
     ) {
         result.className = "calculation-result";
         result.textContent = "Проверьте введённые значения. Все параметры должны быть положительными числами.";
-        lastCalculation = null;
-        orderButton.disabled = true;
+        lastCalc = null;
+        orderBtn.disabled = true;
         return;
     }
 
-    const area = (length * width) / 1000000;
-    const basePrice = servicePrices[service];
-    const materialCoefficient = materialPrices[material];
-    const thicknessCoefficient = 1 + thickness * 0.08;
+    const area = (len * wid) / 1000000;
+    const base = servicePrices[service];
+    const mCoef = materialPrices[material];
+    const tCoef = 1 + thick * 0.08;
 
-    const pricePerDetail = basePrice * materialCoefficient * thicknessCoefficient * (1 + area);
-    const totalPrice = Math.round(pricePerDetail * quantity);
+    const total = Math.round(base * mCoef * tCoef * (1 + area) * qty);
 
-    lastCalculation = {
-        service: service,
-        material: material,
-        quantity: quantity,
-        totalPrice: totalPrice
-    };
+    lastCalc = { service, material, qty, total };
 
     result.className = "calculation-result success";
     result.innerHTML = `
         <div>Предварительная стоимость:</div>
-        <strong>${totalPrice.toLocaleString("ru-RU")} ₽</strong>
+        <strong>${total.toLocaleString("ru-RU")} ₽</strong>
         <p>Услуга: ${serviceNames[service]}</p>
         <p>Материал: ${materialNames[material]}</p>
-        <p>Количество деталей: ${quantity} шт.</p>
+        <p>Количество деталей: ${qty} шт.</p>
         <p style="font-size:12px;margin-top:12px;">
             Расчёт является ориентировочным и не является
             коммерческим предложением.
         </p>
     `;
 
-    orderButton.disabled = false;
+    orderBtn.disabled = false;
 }
 
-const orderFromCalcButton = document.getElementById("orderFromCalculator");
-if (orderFromCalcButton) {
-    orderFromCalcButton.addEventListener("click", () => {
-        if (!lastCalculation) return;
+const orderFromCalcBtn = document.getElementById("orderFromCalculator");
+if (orderFromCalcBtn) {
+    orderFromCalcBtn.addEventListener("click", () => {
+        if (!lastCalc) return;
 
-        if (currentRole === "guest") {
+        if (role === "guest") {
             openLoginModal();
             return;
         }
 
-        document.getElementById("orderService").value = serviceNames[lastCalculation.service];
-        document.getElementById("orderQuantity").value = lastCalculation.quantity;
+        document.getElementById("orderService").value = serviceNames[lastCalc.service];
+        document.getElementById("orderQuantity").value = lastCalc.qty;
         document.getElementById("orderComment").value =
-            `Предварительный расчёт: ${lastCalculation.totalPrice} руб. Материал: ${materialNames[lastCalculation.material]}.`;
+            `Предварительный расчёт: ${lastCalc.total} руб. Материал: ${materialNames[lastCalc.material]}.`;
+
         document.getElementById("order").scrollIntoView({ behavior: "smooth" });
     });
 }
 
-
-// ==========================================
-// Авторизация и роли
-// ==========================================
-
 async function signUp(email, password) {
     const { error } = await db.auth.signUp({ email, password });
     const msg = document.getElementById("registerMessage");
+
     msg.textContent = error ? error.message : "Аккаунт создан. Теперь войдите.";
 
     if (!error) {
         document.getElementById("registerEmail").value = "";
         document.getElementById("registerPassword").value = "";
-        setTimeout(() => {
-            openLoginModal();
-        }, 1200);
+
+        setTimeout(() => openLoginModal(), 1200);
     }
 }
 
 async function signIn(email, password) {
     const { error } = await db.auth.signInWithPassword({ email, password });
     const msg = document.getElementById("loginMessage");
-    if (error) { msg.textContent = error.message; return; }
+
+    if (error) {
+        msg.textContent = error.message;
+        return;
+    }
+
     msg.textContent = "";
     closeAuthModals();
-    await refreshUserState();
+    await refreshState();
 }
 
 async function signOut() {
     await db.auth.signOut();
-    currentUser = null;
-    currentRole = "guest";
-    await refreshUserState();
+    user = null;
+    role = "guest";
+    await refreshState();
 }
 
-async function loadRole(userId) {
+async function loadRole(id) {
     const { data, error } = await db
         .from("profiles")
         .select("role")
-        .eq("id", userId)
+        .eq("id", id)
         .single();
+
     if (error || !data) return "client";
     return data.role || "client";
 }
 
-async function refreshUserState() {
-    const { data: { user } } = await db.auth.getUser();
-    currentUser = user || null;
+async function refreshState() {
+    const { data } = await db.auth.getUser();
+    user = data.user || null;
 
-    if (user) {
-        currentRole = await loadRole(user.id);
-    } else {
-        currentRole = "guest";
-    }
+    role = user ? await loadRole(user.id) : "guest";
 
     updateUI();
     await renderOrders();
@@ -235,12 +207,13 @@ async function refreshUserState() {
 }
 
 function updateUI() {
-    const isGuest = currentRole === "guest";
-    const isAdmin = currentRole === "admin";
+    const isGuest = role === "guest";
+    const isAdmin = role === "admin";
 
     const userInfo = document.getElementById("userInfo");
-    const openLoginBtn = document.getElementById("openLoginBtn");
-    const userEmail = document.getElementById("userEmail");
+    const loginBtn = document.getElementById("openLoginBtn");
+    const emailSpan = document.getElementById("userEmail");
+
     const orderForm = document.getElementById("orderForm");
     const orderNotice = document.getElementById("orderAuthNotice");
     const reviewForm = document.getElementById("reviewForm");
@@ -249,11 +222,11 @@ function updateUI() {
 
     if (!isGuest) {
         if (userInfo) userInfo.style.display = "flex";
-        if (openLoginBtn) openLoginBtn.style.display = "none";
-        if (userEmail) userEmail.textContent = currentUser.email;
+        if (loginBtn) loginBtn.style.display = "none";
+        if (emailSpan) emailSpan.textContent = user.email;
     } else {
         if (userInfo) userInfo.style.display = "none";
-        if (openLoginBtn) openLoginBtn.style.display = "inline-block";
+        if (loginBtn) loginBtn.style.display = "inline-block";
     }
 
     if (orderForm) orderForm.style.display = isGuest ? "none" : "block";
@@ -270,8 +243,7 @@ if (loginBtn) {
     loginBtn.addEventListener("click", () => {
         const email = document.getElementById("loginEmail").value.trim();
         const password = document.getElementById("loginPassword").value;
-        if (!email || !password) return;
-        signIn(email, password);
+        if (email && password) signIn(email, password);
     });
 }
 
@@ -280,46 +252,25 @@ if (registerBtn) {
     registerBtn.addEventListener("click", () => {
         const email = document.getElementById("registerEmail").value.trim();
         const password = document.getElementById("registerPassword").value;
-        if (!email || !password) return;
-        signUp(email, password);
+        if (email && password) signUp(email, password);
     });
 }
 
 document.getElementById("openRegisterBtn")?.addEventListener("click", openRegisterModal);
 document.getElementById("openLoginBtnFromRegister")?.addEventListener("click", openLoginModal);
 
-const logoutBtn = document.getElementById("logoutBtn");
-if (logoutBtn) {
-    logoutBtn.addEventListener("click", signOut);
-}
-
-const openLoginBtn = document.getElementById("openLoginBtn");
-if (openLoginBtn) {
-    openLoginBtn.addEventListener("click", openLoginModal);
-}
-
-const closeLoginBtn = document.getElementById("closeLoginBtn");
-if (closeLoginBtn) {
-    closeLoginBtn.addEventListener("click", closeAuthModals);
-}
-
-const closeRegisterBtn = document.getElementById("closeRegisterBtn");
-if (closeRegisterBtn) {
-    closeRegisterBtn.addEventListener("click", closeAuthModals);
-}
-
-
-// ==========================================
-// Оформление заявки
-// ==========================================
+document.getElementById("logoutBtn")?.addEventListener("click", signOut);
+document.getElementById("openLoginBtn")?.addEventListener("click", openLoginModal);
+document.getElementById("closeLoginBtn")?.addEventListener("click", closeAuthModals);
+document.getElementById("closeRegisterBtn")?.addEventListener("click", closeAuthModals);
 
 const orderForm = document.getElementById("orderForm");
 
 if (orderForm) {
-    orderForm.addEventListener("submit", async event => {
-        event.preventDefault();
+    orderForm.addEventListener("submit", async e => {
+        e.preventDefault();
 
-        if (currentRole === "guest") {
+        if (role === "guest") {
             openLoginModal();
             return;
         }
@@ -327,20 +278,19 @@ if (orderForm) {
         const name = document.getElementById("orderName").value.trim();
         const contact = document.getElementById("orderContact").value.trim();
         const service = document.getElementById("orderService").value;
-        const quantity = Number(document.getElementById("orderQuantity").value);
+        const qty = Number(document.getElementById("orderQuantity").value);
         const comment = document.getElementById("orderComment").value.trim();
         const message = document.getElementById("orderMessage");
 
-        if (!name || !contact || !service || !Number.isInteger(quantity) ||
-            quantity < 1 || quantity > 10000) {
+        if (!name || !contact || !service || !Number.isInteger(qty) || qty < 1 || qty > 10000) {
             message.textContent = "Проверьте правильность заполнения формы.";
             return;
         }
 
         const { error } = await db.from("orders").insert({
-            user_id: currentUser.id,
+            user_id: user.id,
             service_name: service,
-            quantity: quantity,
+            quantity: qty,
             comment: `Имя: ${name}. Контакт: ${contact}. ${comment}`
         });
 
@@ -360,16 +310,11 @@ if (orderForm) {
     });
 }
 
-
-// ==========================================
-// Отображение заявок (мои)
-// ==========================================
-
 async function renderOrders() {
     const container = document.getElementById("ordersList");
     if (!container) return;
 
-    if (currentRole === "guest") {
+    if (role === "guest") {
         container.textContent = "Войдите, чтобы увидеть свои заявки.";
         return;
     }
@@ -377,7 +322,7 @@ async function renderOrders() {
     const { data: orders, error } = await db
         .from("orders")
         .select("*")
-        .eq("user_id", currentUser.id)
+        .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
     if (error) {
@@ -392,36 +337,34 @@ async function renderOrders() {
         return;
     }
 
-    orders.forEach(order => {
-        container.appendChild(buildOrderCard(order, false));
-    });
+    orders.forEach(o => container.appendChild(orderCard(o, false)));
 }
 
-function buildOrderCard(order, isAdmin) {
+function orderCard(o, adminView) {
     const card = document.createElement("div");
-    card.className = "order-card" + (isAdmin ? " admin" : "");
+    card.className = "order-card" + (adminView ? " admin" : "");
 
     const title = document.createElement("h3");
-    title.textContent = "Заявка №" + order.id;
+    title.textContent = "Заявка №" + o.id;
     card.appendChild(title);
 
     const date = document.createElement("p");
-    date.textContent = "Дата: " + new Date(order.created_at).toLocaleString("ru-RU");
+    date.textContent = "Дата: " + new Date(o.created_at).toLocaleString("ru-RU");
     card.appendChild(date);
 
     const service = document.createElement("p");
-    service.textContent = "Услуга: " + order.service_name;
+    service.textContent = "Услуга: " + o.service_name;
     card.appendChild(service);
 
     const qty = document.createElement("p");
-    qty.textContent = "Количество: " + order.quantity + " шт.";
+    qty.textContent = "Количество: " + o.quantity + " шт.";
     card.appendChild(qty);
 
     const comment = document.createElement("p");
-    comment.textContent = "Комментарий: " + (order.comment || "Не указан");
+    comment.textContent = "Комментарий: " + (o.comment || "Не указан");
     card.appendChild(comment);
 
-    if (isAdmin) {
+    if (adminView) {
         const statusWrap = document.createElement("div");
         statusWrap.className = "admin-order-status";
 
@@ -430,7 +373,7 @@ function buildOrderCard(order, isAdmin) {
             const opt = document.createElement("option");
             opt.value = s;
             opt.textContent = s;
-            if (s === order.status) opt.selected = true;
+            if (s === o.status) opt.selected = true;
             select.appendChild(opt);
         });
 
@@ -445,7 +388,7 @@ function buildOrderCard(order, isAdmin) {
             const { error } = await db
                 .from("orders")
                 .update({ status: select.value })
-                .eq("id", order.id);
+                .eq("id", o.id);
 
             select.disabled = false;
 
@@ -457,8 +400,7 @@ function buildOrderCard(order, isAdmin) {
 
             statusMsg.textContent = "Статус сохранён: " + select.value;
             statusMsg.className = "admin-status-msg saved";
-
-            order.status = select.value;
+            o.status = select.value;
 
             setTimeout(() => {
                 if (statusMsg) statusMsg.textContent = "";
@@ -474,48 +416,43 @@ function buildOrderCard(order, isAdmin) {
 
         const delBtn = document.createElement("button");
         delBtn.textContent = "Удалить";
-        delBtn.addEventListener("click", () => deleteOrder(order.id));
+        delBtn.addEventListener("click", () => deleteOrder(o.id));
         actions.appendChild(delBtn);
 
         card.appendChild(actions);
     } else {
         const status = document.createElement("span");
         status.className = "order-status";
-        status.textContent = order.status;
+        status.textContent = o.status;
         card.appendChild(status);
 
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Удалить заявку";
-        deleteButton.addEventListener("click", () => deleteOrder(order.id));
-        card.appendChild(deleteButton);
+        const del = document.createElement("button");
+        del.textContent = "Удалить заявку";
+        del.addEventListener("click", () => deleteOrder(o.id));
+        card.appendChild(del);
     }
 
     return card;
 }
 
 async function deleteOrder(id) {
-    const confirmed = confirm("Вы действительно хотите удалить заявку?");
-    if (!confirmed) return;
+    if (!confirm("Вы действительно хотите удалить заявку?")) return;
 
     const { error } = await db.from("orders").delete().eq("id", id);
     if (error) {
         alert("Не удалось удалить заявку: " + error.message);
         return;
     }
+
     await renderOrders();
     await renderAdminPanel();
 }
-
-
-// ==========================================
-// Админ-панель
-// ==========================================
 
 async function renderAdminPanel() {
     const panel = document.getElementById("admin-panel");
     if (!panel) return;
 
-    if (currentRole !== "admin") {
+    if (role !== "admin") {
         panel.style.display = "none";
         return;
     }
@@ -548,9 +485,7 @@ async function renderAdminOrders() {
         return;
     }
 
-    orders.forEach(order => {
-        container.appendChild(buildOrderCard(order, true));
-    });
+    orders.forEach(o => container.appendChild(orderCard(o, true)));
 }
 
 async function renderAdminReviews() {
@@ -574,21 +509,21 @@ async function renderAdminReviews() {
         return;
     }
 
-    reviews.forEach(review => {
+    reviews.forEach(r => {
         const card = document.createElement("div");
         card.className = "review-card admin";
 
         const title = document.createElement("h3");
-        title.textContent = review.name;
+        title.textContent = r.name;
         card.appendChild(title);
 
         const rating = document.createElement("div");
         rating.className = "review-rating";
-        rating.textContent = "★".repeat(review.rating) + "☆".repeat(5 - review.rating);
+        rating.textContent = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
         card.appendChild(rating);
 
         const text = document.createElement("p");
-        text.textContent = review.text;
+        text.textContent = r.text;
         card.appendChild(text);
 
         const footer = document.createElement("div");
@@ -596,7 +531,7 @@ async function renderAdminReviews() {
 
         const date = document.createElement("small");
         date.className = "review-date";
-        date.textContent = new Date(review.created_at).toLocaleDateString("ru-RU");
+        date.textContent = new Date(r.created_at).toLocaleDateString("ru-RU");
         footer.appendChild(date);
 
         const del = document.createElement("button");
@@ -604,11 +539,13 @@ async function renderAdminReviews() {
         del.textContent = "Удалить отзыв";
         del.addEventListener("click", async () => {
             if (!confirm("Удалить отзыв?")) return;
-            const { error } = await db.from("reviews").delete().eq("id", review.id);
+
+            const { error } = await db.from("reviews").delete().eq("id", r.id);
             if (error) {
                 alert("Ошибка: " + error.message);
                 return;
             }
+
             await renderAdminReviews();
             await renderReviews();
         });
@@ -619,18 +556,13 @@ async function renderAdminReviews() {
     });
 }
 
-
-// ==========================================
-// Отзывы
-// ==========================================
-
 const reviewForm = document.getElementById("reviewForm");
 
 if (reviewForm) {
-    reviewForm.addEventListener("submit", async event => {
-        event.preventDefault();
+    reviewForm.addEventListener("submit", async e => {
+        e.preventDefault();
 
-        if (currentRole === "guest") {
+        if (role === "guest") {
             openLoginModal();
             return;
         }
@@ -642,10 +574,10 @@ if (reviewForm) {
         if (!name || !text) return;
 
         const { error } = await db.from("reviews").insert({
-            user_id: currentUser.id,
-            name: name,
-            rating: rating,
-            text: text
+            user_id: user.id,
+            name,
+            rating,
+            text
         });
 
         if (error) {
@@ -653,7 +585,7 @@ if (reviewForm) {
             return;
         }
 
-        event.target.reset();
+        e.target.reset();
         await renderReviews();
         await renderAdminReviews();
         alert("Отзыв успешно добавлен!");
@@ -681,48 +613,42 @@ async function renderReviews() {
         return;
     }
 
-    reviews.forEach(review => {
+    reviews.forEach(r => {
         const card = document.createElement("div");
         card.className = "review-card";
 
         const title = document.createElement("h3");
-        title.textContent = review.name;
+        title.textContent = r.name;
         card.appendChild(title);
 
         const rating = document.createElement("div");
         rating.className = "review-rating";
-        rating.textContent = "★".repeat(review.rating) + "☆".repeat(5 - review.rating);
+        rating.textContent = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
         card.appendChild(rating);
 
-        const paragraph = document.createElement("p");
-        paragraph.textContent = review.text;
-        card.appendChild(paragraph);
+        const p = document.createElement("p");
+        p.textContent = r.text;
+        card.appendChild(p);
 
         const date = document.createElement("small");
         date.className = "review-date";
-        date.textContent = new Date(review.created_at).toLocaleDateString("ru-RU");
+        date.textContent = new Date(r.created_at).toLocaleDateString("ru-RU");
         card.appendChild(date);
 
         container.appendChild(card);
     });
 }
 
-
-// ==========================================
-// Портфолио (works) — загрузка из БД
-// ==========================================
-
-let currentFilter = "all";
+let filterNow = "all";
 
 function applyFilter(category) {
-    currentFilter = category;
-    document.querySelectorAll("#worksGrid img").forEach(image => {
-        const imageCategory = image.dataset.category;
-        if (category === "all" || imageCategory === category) {
-            image.classList.remove("hidden");
-        } else {
-            image.classList.add("hidden");
-        }
+    filterNow = category;
+
+    document.querySelectorAll("#worksGrid img").forEach(img => {
+        const cat = img.dataset.category;
+        const show = category === "all" || cat === category;
+
+        img.classList.toggle("hidden", !show);
     });
 }
 
@@ -747,21 +673,23 @@ async function renderWorks() {
         return;
     }
 
-    works.forEach(work => {
+    works.forEach(w => {
         const img = document.createElement("img");
-        img.src = work.image_url;
-        img.alt = work.title;
-        img.dataset.category = work.category;
+        img.src = w.image_url;
+        img.alt = w.title;
+        img.dataset.category = w.category;
+
         img.addEventListener("click", () => {
-            const images = [...document.querySelectorAll("#worksGrid img")];
-            currentIndex = images.indexOf(img);
+            const imgs = [...document.querySelectorAll("#worksGrid img")];
+            currentIndex = imgs.indexOf(img);
             showImage(currentIndex);
             box.classList.add("active");
         });
+
         container.appendChild(img);
     });
 
-    applyFilter(currentFilter);
+    applyFilter(filterNow);
 }
 
 async function renderAdminWorks() {
@@ -785,28 +713,28 @@ async function renderAdminWorks() {
         return;
     }
 
-    works.forEach(work => {
+    works.forEach(w => {
         const card = document.createElement("div");
         card.className = "work-admin-card";
 
         const img = document.createElement("img");
-        img.src = work.image_url;
-        img.alt = work.title;
+        img.src = w.image_url;
+        img.alt = w.title;
         card.appendChild(img);
 
-        const title = document.createElement("p");
-        title.textContent = work.title + " (" + work.category + ")";
-        card.appendChild(title);
+        const p = document.createElement("p");
+        p.textContent = w.title + " (" + w.category + ")";
+        card.appendChild(p);
 
         const del = document.createElement("button");
         del.textContent = "Удалить";
+
         del.addEventListener("click", async () => {
             if (!confirm("Удалить работу?")) return;
 
-            // Достаём имя файла из URL
-            const fileName = work.image_url.split("/").pop();
+            const fileName = w.image_url.split("/").pop();
 
-            const { error } = await db.from("works").delete().eq("id", work.id);
+            const { error } = await db.from("works").delete().eq("id", w.id);
             if (error) {
                 alert("Ошибка: " + error.message);
                 return;
@@ -817,8 +745,8 @@ async function renderAdminWorks() {
             await renderAdminWorks();
             await renderWorks();
         });
-        card.appendChild(del);
 
+        card.appendChild(del);
         container.appendChild(card);
     });
 }
@@ -826,45 +754,38 @@ async function renderAdminWorks() {
 const addWorkForm = document.getElementById("addWorkForm");
 
 if (addWorkForm) {
-    addWorkForm.addEventListener("submit", async event => {
-        event.preventDefault();
+    addWorkForm.addEventListener("submit", async e => {
+        e.preventDefault();
 
         const title = document.getElementById("workTitle").value.trim();
         const category = document.getElementById("workCategory").value;
-        const fileInput = document.getElementById("workFile");
-        const file = fileInput.files[0];
+        const file = document.getElementById("workFile").files[0];
 
         if (!title || !file) return;
 
-        // 1. Генерируем уникальное имя файла
         const fileName = Date.now() + "_" + file.name.replace(/\s+/g, "_");
 
-        // 2. Загружаем в bucket works
-        const { error: uploadError } = await db.storage
+        const { error: upErr } = await db.storage
             .from("works")
             .upload(fileName, file);
 
-        if (uploadError) {
-            alert("Не удалось загрузить картинку: " + uploadError.message);
+        if (upErr) {
+            alert("Не удалось загрузить картинку: " + upErr.message);
             return;
         }
 
-        // 3. Получаем публичную ссылку
         const { data: urlData } = db.storage
             .from("works")
             .getPublicUrl(fileName);
 
-        const imageUrl = urlData.publicUrl;
-
-        // 4. Пишем в таблицу works
-        const { error: insertError } = await db.from("works").insert({
-            title: title,
-            category: category,
-            image_url: imageUrl
+        const { error: insErr } = await db.from("works").insert({
+            title,
+            category,
+            image_url: urlData.publicUrl
         });
 
-        if (insertError) {
-            alert("Не удалось сохранить работу: " + insertError.message);
+        if (insErr) {
+            alert("Не удалось сохранить работу: " + insErr.message);
             return;
         }
 
@@ -874,18 +795,11 @@ if (addWorkForm) {
     });
 }
 
-// ==========================================
-// Фильтрация и галерея
-// ==========================================
-
-const filterButtons = document.querySelectorAll(".filter-button");
-
-filterButtons.forEach(button => {
-    button.addEventListener("click", () => {
-        const category = button.dataset.filter;
-        filterButtons.forEach(item => item.classList.remove("active"));
-        button.classList.add("active");
-        applyFilter(category);
+document.querySelectorAll(".filter-button").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        applyFilter(btn.dataset.filter);
     });
 });
 
@@ -893,17 +807,18 @@ const box = document.getElementById("lightbox");
 const imgBox = document.getElementById("lightboxImg");
 let currentIndex = 0;
 
-function getVisibleImages() {
+function visibleImages() {
     return [...document.querySelectorAll("#worksGrid img")]
-        .filter(image => !image.classList.contains("hidden"));
+        .filter(i => !i.classList.contains("hidden"));
 }
 
 function showImage(index) {
-    const images = getVisibleImages();
-    if (images.length === 0) return;
-    currentIndex = (index + images.length) % images.length;
-    imgBox.src = images[currentIndex].src;
-    imgBox.alt = images[currentIndex].alt;
+    const imgs = visibleImages();
+    if (imgs.length === 0) return;
+
+    currentIndex = (index + imgs.length) % imgs.length;
+    imgBox.src = imgs[currentIndex].src;
+    imgBox.alt = imgs[currentIndex].alt;
 }
 
 function closeGallery() {
@@ -914,22 +829,18 @@ document.getElementById("lightboxClose").addEventListener("click", closeGallery)
 document.getElementById("lightboxNext").addEventListener("click", () => showImage(currentIndex + 1));
 document.getElementById("lightboxPrev").addEventListener("click", () => showImage(currentIndex - 1));
 
-box.addEventListener("click", event => {
-    if (event.target === box) closeGallery();
+box.addEventListener("click", e => {
+    if (e.target === box) closeGallery();
 });
 
-document.addEventListener("keydown", event => {
+document.addEventListener("keydown", e => {
     if (!box.classList.contains("active")) return;
-    if (event.key === "Escape") closeGallery();
-    if (event.key === "ArrowRight") showImage(currentIndex + 1);
-    if (event.key === "ArrowLeft") showImage(currentIndex - 1);
+
+    if (e.key === "Escape") closeGallery();
+    if (e.key === "ArrowRight") showImage(currentIndex + 1);
+    if (e.key === "ArrowLeft") showImage(currentIndex - 1);
 });
-
-
-// ==========================================
-// Запуск
-// ==========================================
 
 document.addEventListener("DOMContentLoaded", async () => {
-    await refreshUserState();
+    await refreshState();
 });

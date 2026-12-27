@@ -34,18 +34,11 @@
     </div>
 </header>
 
-<!-- Модальное окно входа -->
 <div id="loginScreen" class="auth-modal" style="display:none;">
     <div class="auth-box">
         <h2>Вход в аккаунт</h2>
-        <label>
-            Email:
-            <input type="email" id="loginEmail" placeholder="example@mail.ru">
-        </label>
-        <label>
-            Пароль:
-            <input type="password" id="loginPassword" placeholder="Минимум 6 символов">
-        </label>
+        <label>Email: <input type="email" id="loginEmail" placeholder="example@mail.ru"></label>
+        <label>Пароль: <input type="password" id="loginPassword" placeholder="Минимум 6 символов"></label>
         <div class="auth-actions">
             <button id="loginBtn">Войти</button>
             <button id="openRegisterBtn" class="secondary-button">Регистрация</button>
@@ -55,18 +48,11 @@
     </div>
 </div>
 
-<!-- Модальное окно регистрации -->
 <div id="registerScreen" class="auth-modal" style="display:none;">
     <div class="auth-box">
         <h2>Регистрация</h2>
-        <label>
-            Email:
-            <input type="email" id="registerEmail" placeholder="example@mail.ru">
-        </label>
-        <label>
-            Пароль:
-            <input type="password" id="registerPassword" placeholder="Минимум 6 символов">
-        </label>
+        <label>Email: <input type="email" id="registerEmail" placeholder="example@mail.ru"></label>
+        <label>Пароль: <input type="password" id="registerPassword" placeholder="Минимум 6 символов"></label>
         <div class="auth-actions">
             <button id="registerBtn">Создать аккаунт</button>
             <button id="openLoginBtnFromRegister" class="secondary-button">Вход</button>
@@ -77,18 +63,11 @@
 </div>
 
 <main>
-
     <section id="hero">
         <div class="hero-content">
             <span class="section-label">ПРОИЗВОДСТВО • КРАСНОЯРСК</span>
-            <h1>
-                Механическая обработка металла
-                <span>на станках ЧПУ</span>
-            </h1>
-            <p>
-                Изготовление металлических деталей по чертежам заказчика.
-                Лазерная резка, гибка, токарная и фрезерная обработка.
-            </p>
+            <h1>Механическая обработка металла <span>на станках ЧПУ</span></h1>
+            <p>Изготовление металлических деталей по чертежам заказчика. Лазерная резка, гибка, токарная и фрезерная обработка.</p>
             <div class="hero-buttons">
                 <a href="#order" class="main-button">Оставить заявку</a>
                 <a href="#services" class="secondary-button">Наши услуги</a>
@@ -99,10 +78,7 @@
 
     <section id="advantages">
         <h2>Почему выбирают нас</h2>
-        <p class="section-description">
-            Мы предлагаем комплексные решения в области
-            механической обработки металла.
-        </p>
+        <p class="section-description">Мы предлагаем комплексные решения в области механической обработки металла.</p>
         <div class="cards-grid">
             <div class="info-card">
                 <h3>Современное оборудование</h3>
@@ -157,9 +133,7 @@
 
     <section id="equipment">
         <h2>Наше оборудование</h2>
-        <p class="section-description">
-            Производственные мощности предприятия позволяют выполнять различные виды обработки металла.
-        </p>
+        <p class="section-description">Производственные мощности предприятия позволяют выполнять различные виды обработки металла.</p>
         <div class="equipment-grid">
             <div class="equipment-card">
                 <h3>Лазерный станок</h3>
@@ -182,9 +156,7 @@
 
     <section id="works">
         <h2>Примеры выполненных работ</h2>
-        <p class="section-description">
-            Некоторые примеры деталей и изделий, изготовленных на нашем производстве.
-        </p>
+        <p class="section-description">Некоторые примеры деталей и изделий, изготовленных на нашем производстве.</p>
         <div class="works-filters">
             <button class="filter-button active" data-filter="all">Все работы</button>
             <button class="filter-button" data-filter="details">Детали</button>
@@ -196,12 +168,9 @@
 
     <section id="calculator">
         <h2>Калькулятор стоимости</h2>
-        <p class="section-description">
-            Рассчитайте предварительную стоимость изготовления металлических деталей.
-        </p>
+        <p class="section-description">Рассчитайте предварительную стоимость изготовления металлических деталей.</p>
         <div class="calculator-box">
-            <label>
-                Вид обработки:
+            <label>Вид обработки:
                 <select id="calcService">
                     <option value="laser">Лазерная резка</option>
                     <option value="bending">Гибка металла</option>
@@ -210,8 +179,7 @@
                     <option value="erosion">Электроэрозионная обработка</option>
                 </select>
             </label>
-            <label>
-                Материал:
+            <label>Материал:
                 <select id="calcMaterial">
                     <option value="steel">Сталь</option>
                     <option value="aluminum">Алюминий</option>
@@ -219,29 +187,21 @@
                     <option value="copper">Медь</option>
                 </select>
             </label>
-            <label>
-                Количество деталей:
+            <label>Количество деталей:
                 <input type="number" id="calcQuantity" min="1" max="10000" value="1">
             </label>
-            <label>
-                Длина детали (мм):
+            <label>Длина детали (мм):
                 <input type="number" id="calcLength" min="1" max="10000" value="100">
             </label>
-            <label>
-                Ширина детали (мм):
+            <label>Ширина детали (мм):
                 <input type="number" id="calcWidth" min="1" max="10000" value="100">
             </label>
-            <label>
-                Толщина материала (мм):
+            <label>Толщина материала (мм):
                 <input type="number" id="calcThickness" min="1" max="500" value="2">
             </label>
             <button id="calculateButton">Рассчитать стоимость</button>
-            <div class="calculation-result" id="calculationResult">
-                Заполните параметры и нажмите кнопку расчёта.
-            </div>
-            <button id="orderFromCalculator" class="secondary-button" disabled>
-                Оформить заявку с расчётом
-            </button>
+            <div class="calculation-result" id="calculationResult">Заполните параметры и нажмите кнопку расчёта.</div>
+            <button id="orderFromCalculator" class="secondary-button" disabled>Оформить заявку с расчётом</button>
         </div>
     </section>
 
@@ -255,23 +215,14 @@
 
     <section id="order">
         <h2>Оформление заявки</h2>
-        <p class="section-description">
-            Заполните форму, чтобы оставить заявку на изготовление деталей.
-        </p>
+        <p class="section-description">Заполните форму, чтобы оставить заявку на изготовление деталей.</p>
         <p id="orderAuthNotice" class="auth-notice" style="display:none;">
             Чтобы оставить заявку, <button type="button" class="link-button" onclick="openLoginModal()">войдите в аккаунт</button>.
         </p>
         <form id="orderForm">
-            <label>
-                Ваше имя:
-                <input type="text" id="orderName" placeholder="Введите имя" required>
-            </label>
-            <label>
-                Телефон или email:
-                <input type="text" id="orderContact" placeholder="+7 900 000-00-00 или email" required>
-            </label>
-            <label>
-                Вид услуги:
+            <label>Ваше имя: <input type="text" id="orderName" placeholder="Введите имя" required></label>
+            <label>Телефон или email: <input type="text" id="orderContact" placeholder="+7 900 000-00-00 или email" required></label>
+            <label>Вид услуги:
                 <select id="orderService" required>
                     <option value="">Выберите услугу</option>
                     <option>Лазерная резка</option>
@@ -281,14 +232,10 @@
                     <option>Фрезерная обработка</option>
                 </select>
             </label>
-            <label>
-                Количество деталей:
+            <label>Количество деталей:
                 <input type="number" id="orderQuantity" min="1" max="10000" value="1" required>
             </label>
-            <label>
-                Комментарий:
-                <textarea id="orderComment" placeholder="Опишите ваш заказ"></textarea>
-            </label>
+            <label>Комментарий: <textarea id="orderComment" placeholder="Опишите ваш заказ"></textarea></label>
             <button type="submit" id="orderSubmitBtn">Отправить заявку</button>
         </form>
         <div id="orderMessage" class="message"></div>
@@ -296,19 +243,13 @@
 
     <section id="my-orders">
         <h2>Мои заявки</h2>
-        <p class="section-description">
-            Здесь отображаются ваши заявки.
-        </p>
-        <div id="ordersList" class="orders-list">
-            Войдите, чтобы увидеть свои заявки.
-        </div>
+        <p class="section-description">Здесь отображаются ваши заявки.</p>
+        <div id="ordersList" class="orders-list">Войдите, чтобы увидеть свои заявки.</div>
     </section>
 
     <section id="admin-panel" style="display:none;">
         <h2>Админ-панель</h2>
-        <p class="section-description">
-            Управление всеми заявками и отзывами.
-        </p>
+        <p class="section-description">Управление всеми заявками и отзывами.</p>
 
         <h3>Все заявки</h3>
         <div id="adminOrdersList" class="orders-list"></div>
@@ -316,25 +257,18 @@
         <h3 style="margin-top:40px;">Все отзывы</h3>
         <div id="adminReviewsList" class="reviews-grid"></div>
 
-        <h3 style="margin-top:40px;">Портфолио</h3>
+        <h3 style="margin-top:40px;">Загрузить новое изображение</h3>
         <form id="addWorkForm" class="admin-add-work">
-            <label>
-                Название:
-                <input type="text" id="workTitle" placeholder="Например: Вал на ЧПУ" required>
-            </label>
-            <label>
-                Категория:
+            <label>Название: <input type="text" id="workTitle" placeholder="Например: Вал на ЧПУ" required></label>
+            <label>Категория:
                 <select id="workCategory">
                     <option value="details">Детали</option>
                     <option value="welding">Сварные изделия</option>
                     <option value="processing">Обработка металла</option>
                 </select>
             </label>
-<label>
-    Картинка:
-    <input type="file" id="workFile" accept="image/*" required>
-</label>
-            <button type="submit">Добавить работу</button>
+            <label>Картинка: <input type="file" id="workFile" accept="image/*" required></label>
+            <button type="submit">Добавить</button>
         </form>
         <div id="adminWorksList" class="works-grid"></div>
     </section>
@@ -348,12 +282,8 @@
             Чтобы оставить отзыв, <button type="button" class="link-button" onclick="openLoginModal()">войдите в аккаунт</button>.
         </p>
         <form id="reviewForm">
-            <label>
-                Ваше имя:
-                <input type="text" id="reviewName" required>
-            </label>
-            <label>
-                Оценка:
+            <label>Ваше имя: <input type="text" id="reviewName" required></label>
+            <label>Оценка:
                 <select id="reviewRating">
                     <option value="5">5 — Отлично</option>
                     <option value="4">4 — Хорошо</option>
@@ -362,10 +292,7 @@
                     <option value="1">1 — Очень плохо</option>
                 </select>
             </label>
-            <label>
-                Текст отзыва:
-                <textarea id="reviewText" required></textarea>
-            </label>
+            <label>Текст отзыва: <textarea id="reviewText" required></textarea></label>
             <button type="submit" id="reviewSubmitBtn">Добавить отзыв</button>
         </form>
     </section>
@@ -376,7 +303,6 @@
         <p><strong>Email:</strong> <a href="mailto:info@t-m24.ru">info@t-m24.ru</a></p>
         <p><strong>ИНН:</strong> 2466287602</p>
     </section>
-
 </main>
 
 <div id="lightbox" class="lightbox">
