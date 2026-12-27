@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Точная Механика — обработка металла на ЧПУ</title>
+    <link rel="icon" type="image/jpeg" href="img/logo.jpg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <img src="img/logo.jpg" alt="Логотип">
+        <span>Точная Механика</span>
+    </div>
+
+    <div class="header-right">
+        <nav>
+            <a href="#services">Услуги</a>
+            <a href="#equipment">Оборудование</a>
+            <a href="#works">Наши работы</a>
+            <a href="#calculator">Калькулятор</a>
+            <a href="#order">Заказать</a>
+            <a href="#contacts">Контакты</a>
+        </nav>
+
+        <div id="userInfo" style="display:none;">
+            <span id="userEmail"></span>
+            <button id="logoutBtn">Выйти</button>
+        </div>
+
+        <button id="openLoginBtn" class="secondary-button">Войти</button>
+    </div>
+</header>
+
+<!-- Модальное окно входа -->
+<div id="loginScreen" class="auth-modal" style="display:none;">
+    <div class="auth-box">
+        <h2>Вход в аккаунт</h2>
+        <label>
+            Email:
+            <input type="email" id="loginEmail" placeholder="example@mail.ru">
+        </label>
+        <label>
+            Пароль:
+            <input type="password" id="loginPassword" placeholder="Минимум 6 символов">
+        </label>
+        <div class="auth-actions">
+            <button id="loginBtn">Войти</button>
+            <button id="openRegisterBtn" class="secondary-button">Регистрация</button>
+        </div>
+        <p id="loginMessage" class="auth-message"></p>
+        <button id="closeLoginBtn" class="close-modal-btn">Закрыть</button>
+    </div>
+</div>
+
+<!-- Модальное окно регистрации -->
+<div id="registerScreen" class="auth-modal" style="display:none;">
+    <div class="auth-box">
+        <h2>Регистрация</h2>
+        <label>
+            Email:
+            <input type="email" id="registerEmail" placeholder="example@mail.ru">
+        </label>
+        <label>
+            Пароль:
+            <input type="password" id="registerPassword" placeholder="Минимум 6 символов">
+        </label>
+        <div class="auth-actions">
+            <button id="registerBtn">Создать аккаунт</button>
+            <button id="openLoginBtnFromRegister" class="secondary-button">Вход</button>
+        </div>
+        <p id="registerMessage" class="auth-message"></p>
+        <button id="closeRegisterBtn" class="close-modal-btn">Закрыть</button>
+    </div>
+</div>
+
+<main>
+
+    <section id="hero">
+        <div class="hero-content">
+            <span class="section-label">ПРОИЗВОДСТВО • КРАСНОЯРСК</span>
+            <h1>
+                Механическая обработка металла
+                <span>на станках ЧПУ</span>
+            </h1>
+            <p>
+                Изготовление металлических деталей по чертежам заказчика.
+                Лазерная резка, гибка, токарная и фрезерная обработка.
+            </p>
+            <div class="hero-buttons">
+                <a href="#order" class="main-button">Оставить заявку</a>
+                <a href="#services" class="secondary-button">Наши услуги</a>
+            </div>
+        </div>
+        <img src="img/hero.jpg" alt="Производственное оборудование" class="hero-img">
+    </section>
+
+    <section id="advantages">
+        <h2>Почему выбирают нас</h2>
+        <p class="section-description">
+            Мы предлагаем комплексные решения в области
+            механической обработки металла.
+        </p>
+        <div class="cards-grid">
+            <div class="info-card">
+                <h3>Современное оборудование</h3>
+                <p>Используем производственное оборудование с числовым программным управлением.</p>
+            </div>
+            <div class="info-card">
+                <h3>Работа по чертежам</h3>
+                <p>Изготавливаем детали по предоставленным заказчиком чертежам и техническим требованиям.</p>
+            </div>
+            <div class="info-card">
+                <h3>Разные виды обработки</h3>
+                <p>Выполняем лазерную резку, гибку, токарную и фрезерную обработку.</p>
+            </div>
+            <div class="info-card">
+                <h3>Индивидуальный расчёт</h3>
+                <p>Рассматриваем параметры каждого заказа и подбираем подходящий способ обработки.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="services">
+        <h2>Наши услуги</h2>
+        <p class="section-description">Выберите необходимый вид механической обработки.</p>
+        <div class="cards-grid">
+            <div class="service-card">
+                <h3>Лазерная резка</h3>
+                <p>Раскрой листового металла с использованием лазерного оборудования.</p>
+                <button class="select-service" data-service="Лазерная резка">Рассчитать стоимость</button>
+            </div>
+            <div class="service-card">
+                <h3>Гибка металла</h3>
+                <p>Изменение формы металлических заготовок с соблюдением заданных параметров.</p>
+                <button class="select-service" data-service="Гибка металла">Рассчитать стоимость</button>
+            </div>
+            <div class="service-card">
+                <h3>Электроэрозионная обработка</h3>
+                <p>Обработка металлических заготовок с помощью электрических разрядов.</p>
+                <button class="select-service" data-service="Электроэрозионная обработка">Рассчитать стоимость</button>
+            </div>
+            <div class="service-card">
+                <h3>Токарная обработка</h3>
+                <p>Изготовление деталей вращения, валов, втулок и других элементов.</p>
+                <button class="select-service" data-service="Токарная обработка">Рассчитать стоимость</button>
+            </div>
+            <div class="service-card">
+                <h3>Фрезерная обработка</h3>
+                <p>Обработка поверхностей, пазов, отверстий и сложных деталей.</p>
+                <button class="select-service" data-service="Фрезерная обработка">Рассчитать стоимость</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="equipment">
+        <h2>Наше оборудование</h2>
+        <p class="section-description">
+            Производственные мощности предприятия позволяют выполнять различные виды обработки металла.
+        </p>
+        <div class="equipment-grid">
+            <div class="equipment-card">
+                <h3>Лазерный станок</h3>
+                <p>Используется для раскроя металлических листов и изготовления заготовок.</p>
+            </div>
+            <div class="equipment-card">
+                <h3>Листогибочный станок</h3>
+                <p>Предназначен для получения изделий необходимой формы из листового металла.</p>
+            </div>
+            <div class="equipment-card">
+                <h3>Токарный станок с ЧПУ</h3>
+                <p>Применяется для изготовления деталей цилиндрической и конической формы.</p>
+            </div>
+            <div class="equipment-card">
+                <h3>Фрезерный станок с ЧПУ</h3>
+                <p>Позволяет выполнять обработку плоскостей, пазов и сложных поверхностей.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="works">
+        <h2>Примеры выполненных работ</h2>
+        <p class="section-description">
+            Некоторые примеры деталей и изделий, изготовленных на нашем производстве.
+        </p>
+        <div class="works-filters">
+            <button class="filter-button active" data-filter="all">Все работы</button>
+            <button class="filter-button" data-filter="details">Детали</button>
+            <button class="filter-button" data-filter="welding">Сварные изделия</button>
+            <button class="filter-button" data-filter="processing">Обработка металла</button>
+        </div>
+        <div class="works-grid" id="worksGrid"></div>
+    </section>
+
+    <section id="calculator">
+        <h2>Калькулятор стоимости</h2>
+        <p class="section-description">
+            Рассчитайте предварительную стоимость изготовления металлических деталей.
+        </p>
+        <div class="calculator-box">
+            <label>
+                Вид обработки:
+                <select id="calcService">
+                    <option value="laser">Лазерная резка</option>
+                    <option value="bending">Гибка металла</option>
+                    <option value="turning">Токарная обработка</option>
+                    <option value="milling">Фрезерная обработка</option>
+                    <option value="erosion">Электроэрозионная обработка</option>
+                </select>
+            </label>
+            <label>
+                Материал:
+                <select id="calcMaterial">
+                    <option value="steel">Сталь</option>
+                    <option value="aluminum">Алюминий</option>
+                    <option value="stainless">Нержавеющая сталь</option>
+                    <option value="copper">Медь</option>
+                </select>
+            </label>
+            <label>
+                Количество деталей:
+                <input type="number" id="calcQuantity" min="1" max="10000" value="1">
+            </label>
+            <label>
+                Длина детали (мм):
+                <input type="number" id="calcLength" min="1" max="10000" value="100">
+            </label>
+            <label>
+                Ширина детали (мм):
+                <input type="number" id="calcWidth" min="1" max="10000" value="100">
+            </label>
+            <label>
+                Толщина материала (мм):
+                <input type="number" id="calcThickness" min="1" max="500" value="2">
+            </label>
+            <button id="calculateButton">Рассчитать стоимость</button>
+            <div class="calculation-result" id="calculationResult">
+                Заполните параметры и нажмите кнопку расчёта.
+            </div>
+            <button id="orderFromCalculator" class="secondary-button" disabled>
+                Оформить заявку с расчётом
+            </button>
+        </div>
+    </section>
+
+    <section id="about">
+        <h2>О компании</h2>
+        <p>ООО «Точная Механика» — красноярское предприятие, специализирующееся на механической обработке металла.</p>
+        <p>Производство оснащено оборудованием для лазерной резки, гибки, электроэрозионной, токарной и фрезерной обработки.</p>
+        <p>Мы работаем по чертежам заказчика и рассматриваем индивидуальные технические задачи.</p>
+        <img src="img/about.jpg" alt="Производство Точная Механика" class="about-img">
+    </section>
+
+    <section id="order">
+        <h2>Оформление заявки</h2>
+        <p class="section-description">
+            Заполните форму, чтобы оставить заявку на изготовление деталей.
+        </p>
+        <p id="orderAuthNotice" class="auth-notice" style="display:none;">
+            Чтобы оставить заявку, <button type="button" class="link-button" onclick="openLoginModal()">войдите в аккаунт</button>.
+        </p>
+        <form id="orderForm">
+            <label>
+                Ваше имя:
+                <input type="text" id="orderName" placeholder="Введите имя" required>
+            </label>
+            <label>
+                Телефон или email:
+                <input type="text" id="orderContact" placeholder="+7 900 000-00-00 или email" required>
+            </label>
+            <label>
+                Вид услуги:
+                <select id="orderService" required>
+                    <option value="">Выберите услугу</option>
+                    <option>Лазерная резка</option>
+                    <option>Гибка металла</option>
+                    <option>Электроэрозионная обработка</option>
+                    <option>Токарная обработка</option>
+                    <option>Фрезерная обработка</option>
+                </select>
+            </label>
+            <label>
+                Количество деталей:
+                <input type="number" id="orderQuantity" min="1" max="10000" value="1" required>
+            </label>
+            <label>
+                Комментарий:
+                <textarea id="orderComment" placeholder="Опишите ваш заказ"></textarea>
+            </label>
+            <button type="submit" id="orderSubmitBtn">Отправить заявку</button>
+        </form>
+        <div id="orderMessage" class="message"></div>
+    </section>
+
+    <section id="my-orders">
+        <h2>Мои заявки</h2>
+        <p class="section-description">
+            Здесь отображаются ваши заявки.
+        </p>
+        <div id="ordersList" class="orders-list">
+            Войдите, чтобы увидеть свои заявки.
+        </div>
+    </section>
+
+    <section id="admin-panel" style="display:none;">
+        <h2>Админ-панель</h2>
+        <p class="section-description">
+            Управление всеми заявками и отзывами.
+        </p>
+
+        <h3>Все заявки</h3>
+        <div id="adminOrdersList" class="orders-list"></div>
+
+        <h3 style="margin-top:40px;">Все отзывы</h3>
+        <div id="adminReviewsList" class="reviews-grid"></div>
+
+        <h3 style="margin-top:40px;">Портфолио</h3>
+        <form id="addWorkForm" class="admin-add-work">
+            <label>
+                Название:
+                <input type="text" id="workTitle" placeholder="Например: Вал на ЧПУ" required>
+            </label>
+            <label>
+                Категория:
+                <select id="workCategory">
+                    <option value="details">Детали</option>
+                    <option value="welding">Сварные изделия</option>
+                    <option value="processing">Обработка металла</option>
+                </select>
+            </label>
+<label>
+    Картинка:
+    <input type="file" id="workFile" accept="image/*" required>
+</label>
+            <button type="submit">Добавить работу</button>
+        </form>
+        <div id="adminWorksList" class="works-grid"></div>
+    </section>
+
+    <section id="reviews">
+        <h2>Отзывы клиентов</h2>
+        <div id="reviewsList" class="reviews-grid"></div>
+
+        <h3 class="review-heading">Оставить отзыв</h3>
+        <p id="reviewAuthNotice" class="auth-notice" style="display:none;">
+            Чтобы оставить отзыв, <button type="button" class="link-button" onclick="openLoginModal()">войдите в аккаунт</button>.
+        </p>
+        <form id="reviewForm">
+            <label>
+                Ваше имя:
+                <input type="text" id="reviewName" required>
+            </label>
+            <label>
+                Оценка:
+                <select id="reviewRating">
+                    <option value="5">5 — Отлично</option>
+                    <option value="4">4 — Хорошо</option>
+                    <option value="3">3 — Удовлетворительно</option>
+                    <option value="2">2 — Плохо</option>
+                    <option value="1">1 — Очень плохо</option>
+                </select>
+            </label>
+            <label>
+                Текст отзыва:
+                <textarea id="reviewText" required></textarea>
+            </label>
+            <button type="submit" id="reviewSubmitBtn">Добавить отзыв</button>
+        </form>
+    </section>
+
+    <section id="contacts">
+        <h2>Контакты</h2>
+        <p><strong>Адрес:</strong> 660118, г. Красноярск, Северное шоссе, зд. 18Б, помещ. 3</p>
+        <p><strong>Email:</strong> <a href="mailto:info@t-m24.ru">info@t-m24.ru</a></p>
+        <p><strong>ИНН:</strong> 2466287602</p>
+    </section>
+
+</main>
+
+<div id="lightbox" class="lightbox">
+    <div class="lightbox-window">
+        <button class="lightbox-close" id="lightboxClose">×</button>
+        <button class="lightbox-prev" id="lightboxPrev">‹</button>
+        <img id="lightboxImg" src="" alt="">
+        <button class="lightbox-next" id="lightboxNext">›</button>
+    </div>
+</div>
+
+<footer>
+    <p>© 2026 ООО «Точная Механика»</p>
+    <p>Механическая обработка металла в Красноярске</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+</body>
+</html>
